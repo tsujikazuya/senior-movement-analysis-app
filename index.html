@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>高齢者動作分析アプリ Web版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#f4f4f0; --card:#ffffff; --card2:#eef4f1; --ink:#1a2b2e; --muted:#5a6b6e; --line:#d8ddd9;
+--teal:#0f766e; --teal-dark:#0b4f4a; --navy:#17384a; --amber:#b45309; --amber-bg:#fef3c7; --red:#b91c1c; --red-bg:#fef2f2;
+--green:#15803d; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+:root{ --bg:#121a1c; --card:#1c282b; --card2:#22342f; --ink:#eef4f2; --muted:#a8bcb9; --line:#35474a; --teal:#2dd4bf; --teal-dark:#99f6e4; --navy:#bae6fd; --amber-bg:#3a2e12; --red-bg:#3a1717;}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,sans-serif;font-size:17px;line-height:1.7}
+a{color:var(--teal-dark)}
+button,input,select,textarea{font:inherit}
+button,[role="button"],select,input:not([type="checkbox"]){min-height:48px}
+.wrap{max-width:1080px;margin:0 auto;padding:16px 16px 64px}
+.notice{background:var(--navy);color:#fff;border-radius:0 0 16px 16px;padding:18px 20px;margin:0 -16px 18px}
+@media(prefers-color-scheme:dark){.notice{background:#0b2536}}
+.notice h1{font-family:"Noto Serif JP",serif;font-size:26px;line-height:1.3;margin:0 0 6px}
+.notice p{margin:4px 0;font-size:14.5px;opacity:.95}
+.notice.pill{display:inline-block;background:#fff;color:#17384a;font-weight:800;font-size:12.5px;padding:3px 10px;border-radius:999px;margin-right:6px}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 20px}
+.steps a{flex:1;min-width:140px;text-align:center;text-decoration:none;background:var(--card);border:1.5px solid var(--line);color:var(--ink);font-weight:800;padding:12px 8px;border-radius:12px;font-size:15px}
+.steps a span{display:block;font-size:12px;color:var(--teal);font-weight:900;letter-spacing:.08em}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:20px}
+section.card h2{font-size:22px;margin:0 0 4px;line-height:1.35}
+section.card h2.no{color:var(--teal);font-weight:900}
+.sub{color:var(--muted);font-size:14.5px;margin:0 0 16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:720px){.grid2,.grid3{grid-template-columns:1fr}}
+label.f{display:block;font-weight:700;font-size:14.5px;margin-bottom:10px}
+label.f input,label.f select,label.f textarea{display:block;width:100%;margin-top:5px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:13px 20px;font-weight:800;cursor:pointer;text-decoration:none;font-size:16px;min-height:52px}
+.btn-primary{background:var(--teal);color:#fff}
+.btn-dark{background:var(--navy);color:#fff}
+@media(prefers-color-scheme:dark){.btn-dark{background:#e0f2fe;color:#0c2a3e}}
+.btn-ghost{background:transparent;color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn-amber{background:var(--amber);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.type-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.type-btn{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:14px 10px;cursor:pointer;text-align:left}
+.type-btn b{display:block;font-size:16.5px}
+.type-btn small{color:var(--muted);font-size:13px;line-height:1.4;display:block}
+.type-btn.sel{border-color:var(--teal);background:var(--card2)}
+input[type="range"]{width:100%;accent-color:var(--teal);min-height:36px}
+.range-row{display:grid;grid-template-columns:130px 1fr 52px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line)}
+.range-row output{font-weight:900;text-align:right;font-size:18px}
+.calc-box{background:var(--card2);border-radius:12px;padding:16px;margin-top:12px}
+.calc-box.big{font-size:28px;font-weight:900;line-height:1.2}
+.calc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+@media(max-width:560px){.calc-grid{grid-template-columns:1fr}}
+.calc-grid div{background:var(--card);border-radius:10px;padding:12px 6px}
+.calc-grid small{display:block;color:var(--muted);font-weight:700}
+video{width:100%;border-radius:12px;background:#000;max-height:340px}
+.frames{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.frames canvas{width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#222}
+.timer-wrap{text-align:center;background:var(--card2);border-radius:12px;padding:18px}
+.timer-num{font-size:56px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.tap-btn{width:170px;height:170px;border-radius:50%;background:var(--teal);color:#fff;font-size:22px;font-weight:900;border:6px solid var(--card);box-shadow:0 4px 18px rgba(0,0,0,.18);cursor:pointer}
+.tap-btn:active{transform:scale(.97)}
+table{width:100%;border-collapse:collapse;font-size:15.5px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--muted)}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;min-width:90px}
+.bar i{display:block;height:100%;background:var(--teal)}
+.bar.warn i{background:var(--amber)}.bar.bad i{background:var(--red)}
+.badge{display:inline-block;font-size:12.5px;font-weight:800;padding:3px 10px;border-radius:999px}
+.badge-site{background:#e0f2f1;color:#0b4f4a}.badge-hq{background:#dcfce7;color:#14532d}.badge-warn{background:var(--amber-bg);color:var(--amber)}.badge-red{background:var(--red-bg);color:var(--red)}
+@media(prefers-color-scheme:dark){.badge-site{background:#134e4a;color:#99f6e4}.badge-hq{background:#14532d;color:#bbf7d0}}
+.alert{border-radius:12px;padding:14px 16px;margin:12px 0;font-size:15.5px}
+.alert-red{background:var(--red-bg);border:1.5px solid var(--red)}
+.alert-amber{background:var(--amber-bg);border:1.5px solid var(--amber)}
+.kv{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.kv span{background:var(--card2);border-radius:8px;padding:5px 11px;font-size:14px;font-weight:700}
+.sheet{border:2px solid var(--ink);border-radius:6px;padding:22px;background:var(--card)}
+.sheet h3{font-family:"Noto Serif JP",serif;font-size:21px;margin:0 0 2px;border-bottom:3px double var(--ink);padding-bottom:8px}
+.ex-item{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.ex-item b{font-size:17px}
+.ex-item.meta{font-weight:900;color:var(--teal-dark)}
+.advice-block{margin-bottom:14px}
+.advice-block h4{margin:0 0 4px;font-size:16px;color:var(--teal-dark)}
+.advice-block ul{margin:4px 0;padding-left:22px}
+.empty{border:1.5px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--muted)}
+.p-list{display:flex;gap:8px;flex-wrap:wrap}
+.p-chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:10px 16px;cursor:pointer;font-weight:700;min-height:48px}
+.p-chip.sel{border-color:var(--teal);background:var(--card2)}
+.checkline{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--line);font-size:15.5px}
+.checkline input{width:22px;height:22px;margin-top:4px;flex:none;accent-color:var(--teal)}
+.small{font-size:13.5px;color:var(--muted)}
+footer{color:var(--muted);font-size:13.5px;text-align:center;padding:10px}
+@media print{
+body{background:#fff}.no-print{display:none!important}
+section.card{border:0;padding:0}.sheet{border:2px solid #000}
+.wrap{max-width:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="notice">
+<h1>高齢者動作分析アプリ<span style="font-size:16px"> Web版（試用）</span></h1>
+<p><span class="pill">動画の扱い</span>動画は端末の中だけで処理し、外部に送りません。切り出した静止画フレームに端末内で姿勢推定をかけ、体幹前傾などの推定値を出します。推定できない場合は「判定不可」とし、観察による手入力に切り替えられます。</p>
+<p><span class="pill">位置づけ</span>これは健康づくりの目安です。医療診断ではありません。痛みや強いふらつきがある場合は、運動で解決せず医療機関・専門家への相談を優先してください。</p>
+<p><span class="pill">試用版の範囲</span>このWeb版は1台の端末で操作を試す版です。記録はその端末・タブの中だけで保持され、他の端末とは共有されません。「本部確認済み」は同じ端末上での確認ステータスの切り替えです。本運用（測定会20〜30名・本部集約型）では、記録をSheets等に集約して松井側から確認できる形に接続する想定です。</p>
+<p>運用：株式会社ヒューマンコンパス／健康運動指導：松井浩（監修は確認中・依頼予定）・分析設計：辻和哉</p>
+</div>
+
+<nav class="steps no-print">
+<a href="#s1"><span>STEP 1</span>参加者登録</a>
+<a href="#s2"><span>STEP 2</span>測定する</a>
+<a href="#s3"><span>STEP 3</span>結果シート</a>
+<a href="#s4"><span>STEP 4</span>メニュー・アドバイス</a>
+</nav>
+
+<!-- STEP 1 -->
+<section class="card" id="s1">
+<h2><span class="no">1.</span> 参加者登録</h2>
+<p class="sub">測定する方を選んでください。初めての方は下のフォームから登録できます。試しに使ってみたい方は「デモ参加者で試す」が早いです。</p>
+<div class="p-list" id="plist"></div>
+<div class="btn-row no-print">
+<button class="btn btn-ghost" id="demoBtn" type="button">デモ参加者で試す（サンプル）</button>
+</div>
+<hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+<form id="pform" class="no-print">
+<div class="grid3">
+<label class="f">お名前 または ID<input id="p-name" required placeholder="例：山田 花子 ／ H001"></label>
+<label class="f">年齢<input id="p-age" type="number" min="40" max="110" placeholder="82"></label>
+<label class="f">性別
+<select id="p-sex"><option>女性</option><option>男性</option><option>回答しない</option></select>
+</label>
+</div>
+<label class="f">既往・配慮事項（任意）<input id="p-note" placeholder="例：右膝に痛みあり、杖使用、血圧の薬を服用中"></label>
+<button class="btn btn-primary" type="submit">＋ 参加者を登録する</button>
+<span class="small">　試用版のため記録はこのタブを開いている間だけ保持され、閉じると消えます。</span>
+</form>
+<div id="pcurrent" style="margin-top:14px"></div>
+</section>
+
+<!-- STEP 2 -->
+<section class="card" id="s2">
+<h2><span class="no">2.</span> 測定する</h2>
+<p class="sub">測定の種類を選び、動画を読み込むか、数値を入力してください。動画が読み取れない項目は無理に推測せず「判定不可」になります。</p>
+
+<div class="grid2">
+<label class="f">時期
+<select id="m-phase"><option value="開始">開始（初回）</option><option value="6週">6週</option><option value="12週">12週</option></select>
+</label>
+<label class="f">測定日<input id="m-date" type="date"></label>
+</div>
+
+<p style="font-weight:800;margin:6px 0 8px">測定の種類</p>
+<div class="type-grid" id="typeGrid">
+<button type="button" class="type-btn sel" data-type="歩行（側面）"><b>🚶 歩行（側面）</b><small>5〜10mを横から撮影。体幹前傾・膝の上がり・腕振りを見ます</small></button>
+<button type="button" class="type-btn" data-type="歩行（正面）"><b>🧍 歩行（正面）</b><small>正面から撮影。ふらつき・左右差を見ます</small></button>
+<button type="button" class="type-btn" data-type="立位姿勢"><b>🧍 立位姿勢</b><small>まっすぐ立った姿勢。頭の前方突出・体幹の傾きを見ます</small></button>
+<button type="button" class="type-btn" data-type="椅子立ち上がり"><b>🪑 椅子立ち上がり</b><small>30秒で何回立ち座りできるか数えます</small></button>
+<button type="button" class="type-btn" data-type="ラジオ体操"><b>🤸 ラジオ体操</b><small>腕の上がり・体のひねり・バランスを見ます</small></button>
+</div>
+
+<div class="no-print">
+<label class="f">動画を読み込む（任意・端末内でのみ処理）
+<input id="vfile" type="file" accept="video/*">
+</label>
+<video id="vprev" controls playsinline style="display:none"></video>
+<div class="btn-row">
+<button class="btn btn-dark" id="extractBtn" type="button" disabled>静止画フレームを切り出す</button>
+<span class="small" id="vmsg">動画を選ぶと、観察評価の参照用に静止画3枚を端末内で切り出せます。</span>
+</div>
+<div class="frames" id="frames"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="poseBtn" type="button" disabled>フレームから姿勢を自動推定する（端末内）</button>
+      <span class="small" id="poseMsg">フレームを切り出すと、姿勢推定で体幹前傾・頭の位置などの推定値をスライダーに反映できます。読み取れない場合は判定不可になります。</span>
+    </div>
+</div>
+
+<hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+<p style="font-weight:800;margin:0 0 4px">歩行の記録（歩行測定のとき）</p>
+<div class="grid3">
+<label class="f">距離（m）<input id="g-dist" type="number" step="0.5" value="10"></label>
+<label class="f">かかった時間（秒）<input id="g-time" type="number" step="0.1" placeholder="例：12.5"></label>
+<label class="f">歩数<input id="g-steps" type="number" placeholder="例：18"></label>
+</div>
+<div class="calc-box" id="gaitCalc"><span class="small">距離・時間・歩数を入れると、歩行速度／歩幅／歩調（ケイデンス）を自動で計算します。</span></div>
+
+<hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+<p style="font-weight:800;margin:0 0 4px">姿勢・動作の見立て（0が良い状態 〜 大きいほど課題）</p>
+<p class="sub">動画やその場の観察をもとに動かしてください。分からない項目は下の「判定不可」を選んでください。</p>
+<div id="sliders"></div>
+<label class="checkline"><input type="checkbox" id="m-unknown"> この測定は読み取りが難しく、姿勢・動作は「判定不可」とする</label>
+
+<hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+<p style="font-weight:800;margin:0 0 8px">椅子立ち上がり（30秒）</p>
+<div class="timer-wrap no-print">
+<div class="timer-num"><span id="t-sec">30.0</span><small style="font-size:20px"> 秒</small></div>
+<p style="margin:6px 0">立ち上がるたびに大きなボタンを押してください</p>
+<button class="tap-btn" id="tapBtn" type="button">立った！<br><span id="tapCount" style="font-size:34px">0</span>回</button>
+<div class="btn-row" style="justify-content:center">
+<button class="btn btn-primary" id="tStart" type="button">▶ スタート</button>
+<button class="btn btn-ghost" id="tReset" type="button">リセット</button>
+</div>
+</div>
+<label class="f" style="margin-top:12px">椅子立ち上がり回数（手入力も可）<input id="chairCount" type="number" min="0" max="60" placeholder="例：12"></label>
+
+<hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+<p style="font-weight:800;margin:0 0 4px">安全確認（メニューの強さを決めます）</p>
+<div class="range-row"><span>痛み（0〜10）</span><input type="range" id="pain" min="0" max="10" step="1" value="0"><output id="painOut">0</output></div>
+<div class="range-row"><span>疲労（0〜10）</span><input type="range" id="fatigue" min="0" max="10" step="1" value="0"><output id="fatOut">0</output></div>
+<p class="small">痛み7以上では強い種目を自動で外し、座ってできる軽いメニューに切り替わります。痛みの場所や体調は参加者登録の「既往・配慮事項」にもご記入ください。</p>
+
+<div class="btn-row no-print">
+<button class="btn btn-primary" id="saveM" type="button" style="font-size:18px;padding:16px 28px">この測定を記録して結果シートを作る</button>
+</div>
+<div id="saveMsg"></div>
+</section>
+
+<!-- STEP 3 -->
+<section class="card" id="s3">
+<h2><span class="no">3.</span> 結果シート</h2>
+<p class="sub">測定1回分を1枚にまとめます。開始／6週／12週を記録すると、下に変化のグラフが出ます。</p>
+<div id="sheetArea"><div class="empty">まだ測定が記録されていません。STEP 2で「記録して結果シートを作る」を押してください。<br>デモ参加者には開始時点のサンプル測定が入っています。</div></div>
+<div id="chartArea" style="margin-top:18px"></div>
+<div id="mlist" style="margin-top:14px"></div>
+</section>
+
+<!-- STEP 4 -->
+<section class="card" id="s4">
+<h2><span class="no">4.</span> 運動メニュー &amp; アドバイス</h2>
+<p class="sub">最新の測定結果から、その方専用の自宅メニューとアドバイスを作成します。作成前にSTEP 2の痛み・疲労が反映されます。最終確認は本部（松井）が行う想定です。</p>
+<div class="btn-row no-print">
+<button class="btn btn-amber" id="genBtn" type="button" style="font-size:17px">✎ メニューとアドバイスを作成する</button>
+<span class="small">印刷はブラウザの印刷機能で、結果シートとメニューを1枚にまとめて出力できます。</span>
+</div>
+<div id="menuArea" style="margin-top:16px"><div class="empty">まだ作成されていません。測定を記録してから上のボタンを押してください。</div></div>
+</section>
+
+<section class="card no-print">
+<h2 style="font-size:19px">監修者（松井さん）への確認ポイント</h2>
+<label class="checkline"><input type="checkbox"> 運動メニューの種目の選び方と強さが、指導基準で安全な範囲か</label>
+<label class="checkline"><input type="checkbox"> 痛み7以上で軽いメニューに切り替え、相談を促す線引きでよいか</label>
+<label class="checkline"><input type="checkbox"> アドバイスの文面が医療診断のように読めない表現になっているか</label>
+<label class="checkline"><input type="checkbox"> ウォーキング指導の種目がメニューに含まれているか</label>
+<p class="small">このチェックはこのタブ内だけの表示です。確認が済んだ測定は、結果シートの「本部確認済みにする」ボタンで状態を切り替えられます。</p>
+</section>
+
+<footer>高齢者動作分析アプリ Web版（試用）｜株式会社ヒューマンコンパス<br>本ページは健康づくり支援のための試作品です。体の不調がある場合は医療機関にご相談ください。</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/pose.js" crossorigin="anonymous"></script>
+<script>
+var participants=[], measurements=[], curPid=null, curMid=null, mType="歩行（側面）";
+var pidSeq=0, midSeq=0;
+
+var METRICS=[
+{key:"trunk", label:"体幹の前傾", max:30, unit:"°", good:8, warn:15, hint:"背中が前に倒れる程度"},
+{key:"head", label:"頭の前方突出", max:5, unit:"段階", good:1, warn:3, hint:"耳が肩より前に出る程度（0〜5）"},
+{key:"sway", label:"ふらつき", max:5, unit:"段階", good:1, warn:3, hint:"歩行・立位での体の揺れ（0〜5）"},
+{key:"knee", label:"膝の上がりの不足", max:5, unit:"段階", good:1, warn:3, hint:"足が上がらず引きずり気味な程度（0〜5）"},
+{key:"arm", label:"腕振りの小ささ", max:5, unit:"段階", good:1, warn:3, hint:"腕が振れていない程度（0〜5）"},
+{key:"diff", label:"左右差", max:5, unit:"段階", good:1, warn:3, hint:"左右の歩幅・動きの差（0〜5）"}
+];
+
+function el(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function todayStr(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+el("m-date").value=todayStr();
+
+/* sliders */
+var slHtml="";
+METRICS.forEach(function(m){
+slHtml+='<div class="range-row"><span>'+m.label+'<br><small style="color:var(--muted)">'+m.hint+'</small></span>'+
+'<input type="range" id="sl-'+m.key+'" min="0" max="'+m.max+'" step="'+(m.max>5?1:0.5)+'" value="0">'+
+'<output id="out-'+m.key+'">0'+m.unit+'</output></div>';
+});
+el("sliders").innerHTML=slHtml;
+METRICS.forEach(function(m){
+el("sl-"+m.key).addEventListener("input",function(){ el("out-"+m.key).textContent=this.value+m.unit;});
+});
+el("pain").addEventListener("input",function(){el("painOut").textContent=this.value});
+el("fatigue").addEventListener("input",function(){el("fatOut").textContent=this.value});
+
+/* type select */
+var tbtns=document.querySelectorAll(".type-btn");
+tbtns.forEach(function(b){ b.addEventListener("click",function(){ tbtns.forEach(function(x){x.classList.remove("sel")}); b.classList.add("sel"); mType=b.getAttribute("data-type");});});
+
+/* participants */
+function renderParticipants(){
+var h="";
+if(!participants.length){ h='<span class="small">まだ登録がありません。下のフォームから登録するか、デモ参加者をお試しください。</span>';}
+participants.forEach(function(p){
+h+='<button type="button" class="p-chip'+(p.id===curPid?" sel":"")+'" data-pid="'+p.id+'">'+esc(p.name)+'（'+esc(p.age||"―")+'歳）'+(p.demo?' ・デモ':'')+'</button>';
+});
+el("plist").innerHTML=h;
+document.querySelectorAll(".p-chip").forEach(function(c){ c.addEventListener("click",function(){ selectParticipant(Number(c.getAttribute("data-pid")));});});
+var cur=participants.filter(function(p){return p.id===curPid})[0];
+el("pcurrent").innerHTML=cur? '<div class="kv"><span>選択中：'+esc(cur.name)+'</span><span>'+esc(cur.sex)+'</span>'+(cur.note?'<span>配慮：'+esc(cur.note)+'</span>':'')+'</div>': "";
+}
+function selectParticipant(id){ curPid=id; curMid=null; renderParticipants(); renderSheet(); el("menuArea").innerHTML='<div class="empty">この参加者の最新測定からメニューを作成できます。STEP 4のボタンを押してください。</div>';}
+el("pform").addEventListener("submit",function(e){
+e.preventDefault();
+var p={id:++pidSeq, name:el("p-name").value.trim(), age:el("p-age").value, sex:el("p-sex").value, note:el("p-note").value.trim(), demo:false};
+if(!p.name) return;
+participants.push(p); curPid=p.id; this.reset(); renderParticipants(); renderSheet();
+el("s2").scrollIntoView({behavior:"smooth"});
+});
+el("demoBtn").addEventListener("click",function(){
+var ex=participants.filter(function(p){return p.demo})[0];
+if(ex){ selectParticipant(ex.id); el("s3").scrollIntoView({behavior:"smooth"}); return;}
+var p={id:++pidSeq, name:"山田 花子", age:82, sex:"女性", note:"右膝に時々痛み（デモ用サンプル）", demo:true};
+participants.push(p); curPid=p.id;
+var m={id:++midSeq, pid:p.id, phase:"開始", date:todayStr(), type:"歩行（側面）",
+metrics:{trunk:16, head:3, sway:2.5, knee:3, arm:3.5, diff:2}, unknown:false,
+dist:10, time:13.2, steps:21, chair:11, pain:3, fatigue:4, status:"現場記録", menu:null};
+measurements.push(m); curMid=m.id;
+renderParticipants(); renderSheet();
+el("s3").scrollIntoView({behavior:"smooth"});
+});
+
+/* gait calc */
+function gaitCalc(){
+var d=parseFloat(el("g-dist").value), t=parseFloat(el("g-time").value), s=parseFloat(el("g-steps").value);
+if(!(d>0&&t>0)){ el("gaitCalc").innerHTML='<span class="small">距離・時間・歩数を入れると、歩行速度／歩幅／歩調（ケイデンス）を自動で計算します。</span>'; return null;}
+var speed=d/t, stride=(s>0)? d/s*100: null, cad=(s>0)? s/t*60: null;
+el("gaitCalc").innerHTML='<div class="calc-grid">'+
+'<div><small>歩行速度</small><span class="big">'+speed.toFixed(2)+'</span> m/秒</div>'+
+'<div><small>歩幅（平均）</small>'+(stride?'<span class="big">'+Math.round(stride)+'</span> cm':'<span class="big">―</span>')+'</div>'+
+'<div><small>歩調（ケイデンス）</small>'+(cad?'<span class="big">'+Math.round(cad)+'</span> 歩/分':'<span class="big">―</span>')+'</div></div>'+
+'<p class="small" style="margin:8px 0 0">目安：歩行速度 1.0m/秒以上が「しっかり歩けている」目安の一つとされます（健康づくりの参考値で、診断基準ではありません）。</p>';
+return {speed:speed, stride:stride, cad:cad};
+}
+["g-dist","g-time","g-steps"].forEach(function(id){ el(id).addEventListener("input",gaitCalc);});
+
+/* video frames */
+var vurl=null;
+el("vfile").addEventListener("change",function(){
+var f=this.files[0]; if(!f) return;
+if(vurl) URL.revokeObjectURL(vurl);
+vurl=URL.createObjectURL(f);
+var v=el("vprev"); v.src=vurl; v.style.display="block";
+el("vmsg").textContent="動画を読み込みました（端末内のみ）。「静止画フレームを切り出す」を押してください。";
+el("extractBtn").disabled=false;
+});
+el("extractBtn").addEventListener("click",function(){
+var v=el("vprev"); if(!v.duration){ el("vmsg").textContent="動画の読み込み中です。少し待ってからもう一度押してください。"; return;}
+var times=[0.25,0.5,0.75], idx=0, out=el("frames"); out.innerHTML=""; window.frameCanvases=[];
+el("vmsg").textContent="フレームを切り出しています…";
+function next(){
+if(idx>=times.length){ el("vmsg").textContent="静止画3枚を切り出しました。動画そのものは送信されていません。この静止画を参照しながら観察をもとに、下のスライダーで見立てを入力してください。"; v.pause(); return;}
+v.currentTime=v.duration*times[idx];
+}
+v.addEventListener("seeked",function h(){
+var c=document.createElement("canvas"); c.width=v.videoWidth||640; c.height=v.videoHeight||360;
+c.getContext("2d").drawImage(v,0,0,c.width,c.height);
+out.appendChild(c); window.frameCanvases.push(c); idx++; if(window.frameCanvases.length>=3){ el("poseBtn").disabled=false; }
+if(idx>=times.length){ v.removeEventListener("seeked",h); el("vmsg").textContent="静止画3枚を切り出しました。動画そのものは送信されていません。この静止画を参照しながら観察をもとに、下のスライダーで見立てを入力してください。"; v.pause();}
+else next();
+});
+next();
+});
+
+/* on-device pose estimation (MediaPipe Pose, runs locally in the browser) */
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+function roundHalf(v){ return Math.round(v*2)/2; }
+function setSlider(key,val){ var s=el("sl-"+key); if(!s) return; s.value=val; var m=METRICS.filter(function(x){return x.key===key})[0]; el("out-"+key).textContent=val+m.unit; }
+el("poseBtn").addEventListener("click",function(){
+  var frames=window.frameCanvases||[];
+  var msg=el("poseMsg");
+  if(!frames.length){ msg.textContent="先にフレームを切り出してください。"; return; }
+  if(typeof Pose==="undefined"){ msg.textContent="姿勢推定ライブラリを読み込めませんでした（通信環境をご確認ください）。今回は判定不可として、観察による手入力で評価してください。"; el("m-unknown").checked=true; return; }
+  msg.textContent="姿勢を推定しています…（端末内で処理しています）";
+  var results=[];
+  var pose=new Pose({locateFile:function(f){ return "https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/"+f; }});
+  pose.setOptions({modelComplexity:1, smoothLandmarks:true, minDetectionConfidence:0.5, minTrackingConfidence:0.5});
+  var i=0;
+  pose.onResults(function(res){ results.push(res.poseLandmarks||null); i++; if(i<frames.length){ pose.send({image:frames[i]}); } else { finishPose(results,msg); } });
+  pose.send({image:frames[0]});
+});
+function finishPose(results,msg){
+  var valid=results.filter(function(r){return r&&r.length>=29});
+  if(!valid.length){ msg.textContent="姿勢を読み取れませんでした。判定不可として、観察による手入力で評価してください（全身が映る明るい場所で撮り直すと読み取りやすくなります）。"; el("m-unknown").checked=true; return; }
+  function mid(r,a,b){ return {x:(r[a].x+r[b].x)/2, y:(r[a].y+r[b].y)/2}; }
+  var trunks=[], heads=[], hipXs=[], kneeLifts=[], wristXs=[], diffs=[];
+  valid.forEach(function(r){
+    var sh=mid(r,11,12), hp=mid(r,23,24);
+    var dx=sh.x-hp.x, dy=hp.y-sh.y;
+    var ang=Math.atan2(Math.abs(dx), Math.abs(dy))*180/Math.PI;
+    trunks.push(ang);
+    var ear=mid(r,7,8), shW=Math.abs(r[11].x-r[12].x)||0.1;
+    heads.push(Math.abs(ear.x-sh.x)/shW);
+    hipXs.push(hp.x);
+    [25,26].forEach(function(k,idx){
+      var hip=r[idx===0?23:24], knee=r[k], ank=r[idx===0?27:28];
+      var leg=Math.abs(ank.y-hip.y)||0.1;
+      kneeLifts.push((hip.y-knee.y)/leg);
+    });
+    wristXs.push(r[15].x, r[16].x);
+    var kl=(r[23].y-r[25].y), kr=(r[24].y-r[26].y);
+    diffs.push(Math.abs(kl-kr));
+  });
+  function avg(a){ return a.reduce(function(s,v){return s+v},0)/a.length; }
+  function range(a){ return Math.max.apply(null,a)-Math.min.apply(null,a); }
+  var trunk=Math.round(clamp(avg(trunks),0,30));
+  var head=roundHalf(clamp(avg(heads)*6,0,5));
+  var sway=roundHalf(clamp(range(hipXs)*30,0,5));
+  var maxLift=Math.max.apply(null,kneeLifts);
+  var knee=roundHalf(clamp((0.45-maxLift)*10,0,5));
+  var torso=Math.abs(avg(valid.map(function(r){return mid(r,23,24).y-mid(r,11,12).y;})))||0.3;
+  var arm=roundHalf(clamp((0.5-(range(wristXs)/torso))*6,0,5));
+  var diff=roundHalf(clamp(avg(diffs)*14,0,5));
+  setSlider("trunk",trunk); setSlider("head",head); setSlider("sway",sway);
+  setSlider("knee",knee); setSlider("arm",arm); setSlider("diff",diff);
+  el("m-unknown").checked=false;
+  msg.textContent="推定値をスライダーに反映しました（体幹前傾 "+trunk+"°／頭 "+head+"／ふらつき "+sway+"／膝 "+knee+"／腕振り "+arm+"／左右差 "+diff+"）。推定値は目安です。実物と違う場合はスライダーで直してください。";
+}
+
+/* chair timer */
+var tLeft=30, tTimer=null, taps=0;
+function tDraw(){ el("t-sec").textContent=tLeft.toFixed(1); el("tapCount").textContent=taps; el("chairCount").value=taps||"";}
+el("tapBtn").addEventListener("click",function(){ if(tTimer||tLeft<30){ taps++; tDraw();}});
+el("tStart").addEventListener("click",function(){
+if(tTimer) return;
+if(tLeft<=0){ tLeft=30; taps=0;}
+var last=Date.now();
+tTimer=setInterval(function(){ var now=Date.now(); tLeft-=(now-last)/1000; last=now; if(tLeft<=0){ tLeft=0; clearInterval(tTimer); tTimer=null; el("saveMsg").innerHTML='<div class="alert alert-amber">30秒が終わりました。椅子立ち上がりは <b>'+taps+'回</b> でした。そのまま下のボタンで記録できます。</div>';} tDraw();},100);
+});
+el("tReset").addEventListener("click",function(){ clearInterval(tTimer); tTimer=null; tLeft=30; taps=0; tDraw();});
+el("chairCount").addEventListener("input",function(){ taps=parseInt(this.value)||0; el("tapCount").textContent=taps;});
+
+/* save measurement */
+el("saveM").addEventListener("click",function(){
+if(!curPid){ el("saveMsg").innerHTML='<div class="alert alert-red"><b>参加者が選ばれていません。</b> STEP 1で参加者を登録・選択してから記録してください。</div>'; el("s1").scrollIntoView({behavior:"smooth"}); return;}
+var mets={}; METRICS.forEach(function(m){ mets[m.key]=parseFloat(el("sl-"+m.key).value);});
+var g=gaitCalc();
+var m={id:++midSeq, pid:curPid, phase:el("m-phase").value, date:el("m-date").value||todayStr(), type:mType,
+metrics:mets, unknown:el("m-unknown").checked,
+dist:parseFloat(el("g-dist").value)||null, time:parseFloat(el("g-time").value)||null, steps:parseFloat(el("g-steps").value)||null,
+speed:g?g.speed:null, stride:g?g.stride:null, cad:g?g.cad:null,
+chair:parseInt(el("chairCount").value)||0, pain:parseInt(el("pain").value), fatigue:parseInt(el("fatigue").value),
+status:"現場記録", menu:null};
+measurements.push(m); curMid=m.id;
+el("saveMsg").innerHTML='<div class="alert" style="background:var(--card2)"><b>記録しました。</b> 下の結果シートをご確認ください。</div>';
+renderSheet();
+el("s3").scrollIntoView({behavior:"smooth"});
+});
+
+function myMeasurements(){ return measurements.filter(function(m){return m.pid===curPid});}
+function curMeasurement(){ var ms=myMeasurements(); if(!ms.length) return null; return ms.filter(function(m){return m.id===curMid})[0]||ms[ms.length-1];}
+function barClass(v,m){ if(v>m.warn) return "bar bad"; if(v>m.good) return "bar warn"; return "bar";}
+function verdict(v,m){ if(v>m.warn) return "しっかり取り組みたい"; if(v>m.good) return "少し気になる"; return "保てています";}
+
+function renderSheet(){
+var area=el("sheetArea"), p=participants.filter(function(x){return x.id===curPid})[0], m=curMeasurement();
+renderChart(); renderMList();
+if(!p||!m){ area.innerHTML='<div class="empty">まだ測定が記録されていません。STEP 2で「記録して結果シートを作る」を押してください。<br>デモ参加者には開始時点のサンプル測定が入っています。</div>'; return;}
+var rows="";
+if(m.unknown){ rows='<tr><td colspan="4">姿勢・動作の見立て：<b>判定不可</b>（読み取りが難しいため推測では埋めていません。次回、明るい場所で正面・側面から撮り直してください）</td></tr>';}
+else{
+METRICS.forEach(function(mt){
+var v=m.metrics[mt.key];
+rows+='<tr><td><b>'+mt.label+'</b></td><td style="white-space:nowrap">'+v+' '+mt.unit+'</td><td><div class="'+barClass(v,mt)+'"><i style="width:'+Math.min(100,v/mt.max*100)+'%"></i></div></td><td>'+verdict(v,mt)+'</td></tr>';
+});
+}
+var gaitHtml = m.speed? '<div class="kv"><span>歩行速度 '+m.speed.toFixed(2)+' m/秒</span>'+(m.stride?'<span>歩幅 約'+Math.round(m.stride)+' cm</span>':'')+(m.cad?'<span>歩調 約'+Math.round(m.cad)+' 歩/分</span>':'')+'<span>距離 '+m.dist+'m／'+m.time+'秒／'+m.steps+'歩</span></div>': '<p class="small">歩行の距離・時間・歩数が未入力のため、速度は算出していません。</p>';
+area.innerHTML='<div class="sheet" id="printSheet">'+
+'<h3>動作分析 結果シート</h3>'+
+'<div class="kv"><span>'+esc(p.name)+' 様</span><span>'+esc(p.age||"―")+'歳・'+esc(p.sex)+'</span><span>測定：'+esc(m.date)+'（'+esc(m.phase)+'）</span><span>種類：'+esc(m.type)+'</span>'+
+'<span class="badge '+(m.status==="本部確認済み"?"badge-hq":"badge-site")+'">'+esc(m.status)+'</span></div>'+
+(p.note?'<p class="small">配慮事項：'+esc(p.note)+'</p>':'')+
+gaitHtml+
+'<table><tr><th>項目</th><th>測定値</th><th></th><th>見立て</th></tr>'+rows+'</table>'+
+'<div class="kv"><span>椅子立ち上がり（30秒）：'+(m.chair? m.chair+" 回":"未測定")+'</span><span>痛み '+m.pain+'/10</span><span>疲労 '+m.fatigue+'/10</span></div>'+
+'<p class="small">※ 本シートは健康づくりの目安です。医療診断ではありません。数値は開始／6週／12週で比べることで、変化を見るために使います。</p>'+
+(m.menu? '<p><span class="badge badge-hq">運動メニュー・アドバイス作成済み（STEP 4に表示）</span></p>':'')+
+'</div>'+
+'<div class="btn-row no-print">'+
+(m.status!=="本部確認済み"? '<button class="btn btn-dark" id="hqBtn" type="button">本部確認済みにする（この端末上）</button>':'<span class="badge badge-hq" style="padding:10px 16px">✓ 本部確認済み</span>')+
+'</div>';
+var hb=el("hqBtn"); if(hb) hb.addEventListener("click",function(){ m.status="本部確認済み"; renderSheet(); if(m.menu) renderMenu(m);});
+if(m.menu) renderMenu(m);
+}
+
+function renderMList(){
+var ms=myMeasurements(), box=el("mlist");
+if(!ms.length){ box.innerHTML=""; return;}
+var h='<p style="font-weight:800;margin:14px 0 6px">この参加者の測定記録</p>';
+ms.forEach(function(m){ h+='<button type="button" class="p-chip'+(curMeasurement()&&m.id===curMeasurement().id?" sel":"")+'" data-mid="'+m.id+'">'+esc(m.phase)+'｜'+esc(m.date)+'｜'+esc(m.type)+'</button> ';});
+box.innerHTML=h;
+box.querySelectorAll("[data-mid]").forEach(function(c){ c.addEventListener("click",function(){ curMid=Number(c.getAttribute("data-mid")); renderSheet();});});
+}
+
+function renderChart(){
+var box=el("chartArea"), ms=myMeasurements().slice();
+var order={"開始":0,"6週":1,"12週":2};
+ms.sort(function(a,b){return order[a.phase]-order[b.phase]});
+var withSpeed=ms.filter(function(m){return m.speed});
+if(ms.length<2 &&!withSpeed.length){ box.innerHTML=""; return;}
+var pts=ms.map(function(m,i){ return {label:m.phase, speed:m.speed, chair:m.chair};});
+var W=640,H=210,pad=44, maxS=1.6, maxC=30;
+function X(i){ return pts.length===1? W/2: pad+i*(W-pad*2)/(pts.length-1);}
+var speedLine=pts.map(function(p,i){ return p.speed? X(i)+","+(H-30-(p.speed/maxS)*(H-70)): null;}).filter(Boolean).join(" ");
+var chairLine=pts.map(function(p,i){ return p.chair? X(i)+","+(H-30-(p.chair/maxC)*(H-70)): null;}).filter(Boolean).join(" ");
+var labels=pts.map(function(p,i){ return '<text x="'+X(i)+'" y="'+(H-8)+'" text-anchor="middle" font-size="13" fill="currentColor">'+p.label+'</text>'+(p.speed?'<text x="'+X(i)+'" y="'+(H-42-(p.speed/maxS)*(H-70))+'" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f766e">'+p.speed.toFixed(2)+'</text>':"")+(p.chair?'<text x="'+X(i)+'" y="'+(H-42-(p.chair/maxC)*(H-70))+'" text-anchor="middle" font-size="13" font-weight="bold" fill="#b45309">'+p.chair+'回</text>':"");}).join("");
+box.innerHTML='<h3 style="margin:0 0 4px;font-size:18px">変化のグラフ（開始 → 6週 → 12週）</h3>'+
+'<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;background:var(--card2);border-radius:12px" role="img" aria-label="歩行速度と椅子立ち上がり回数の変化グラフ">'+
+'<line x1="'+pad+'" y1="'+(H-30)+'" x2="'+(W-pad)+'" y2="'+(H-30)+'" stroke="currentColor" opacity=".3"/>'+
+(speedLine?'<polyline points="'+speedLine+'" fill="none" stroke="#0f766e" stroke-width="3"/>':'')+
+(chairLine?'<polyline points="'+chairLine+'" fill="none" stroke="#b45309" stroke-width="3" stroke-dasharray="6 4"/>':'')+
+labels+'</svg>'+
+'<p class="small"><span style="color:#0f766e;font-weight:900">― 歩行速度（m/秒）</span>　<span style="color:#b45309;font-weight:900">- - 椅子立ち上がり（回）</span>　測定が増えるほど変化が見やすくなります。</p>';
+}
+
+/* ---- menu & advice generation ---- */
+var EXERCISES=[
+{name:"壁を使った姿勢リセット", target:"trunk", reps:"10回", sets:2, freq:"毎日", level:"light", seated:false, note:"壁に背中と頭をつけ、顎を軽く引いて10秒キープ。めまいがしたら中止。"},
+{name:"椅子に座って背伸び・胸開き", target:"trunk", reps:"8回", sets:2, freq:"毎日", level:"light", seated:true, note:"両手を組んで上に伸ばし、胸を開く。呼吸を止めない。"},
+{name:"座って腿上げ（膝上げ）", target:"knee", reps:"左右各10回", sets:2, freq:"週4〜5回", level:"light", seated:true, note:"椅子の側面を持ち、背筋を伸ばして腿を上げる。痛みが出たら高さを下げる。"},
+{name:"立って腿上げウォーク（手すりあり）", target:"knee", reps:"20歩", sets:2, freq:"週3回", level:"mod", seated:false, note:"必ず手すりや壁のそばで。つまずきに注意し、無理に高く上げない。"},
+{name:"椅子立ち上がり練習", target:"chair", reps:"5〜8回", sets:2, freq:"週3回", level:"mod", seated:false, note:"安定した椅子で、手は膝の上→慣れたら胸の前。反動をつけずゆっくり。"},
+{name:"座って足首・つま先上げ", target:"chair", reps:"15回", sets:2, freq:"毎日", level:"light", seated:true, note:"かかとをつけたままつま先を上げる。下肢の基礎づくりとむくみ対策に。"},
+{name:"かかと上げ（手すりあり）", target:"sway", reps:"10回", sets:2, freq:"週3〜4回", level:"mod", seated:false, note:"手すりや椅子の背を持って行う。ふらつく日は座位メニューに切り替える。"},
+{name:"座って重心移動・体幹バランス", target:"sway", reps:"左右各8回", sets:2, freq:"毎日", level:"light", seated:true, note:"椅子に深く座り、左右にゆっくり重心を移す。転倒の心配がない座位で実施。"},
+{name:"腕振りウォーキング", target:"arm", reps:"10分", sets:1, freq:"週3回", level:"mod", seated:false, note:"肘を軽く曲げ、腕を前後に大きく振って歩く。平坦で安全な場所で。"},
+{name:"ラジオ体操 第一（抜粋）", target:"arm", reps:"1回分", sets:1, freq:"毎日", level:"light", seated:false, note:"腕を上げる・体をひねる動きを中心に。座ったままでも可。肩に痛みがあれば範囲を小さく。"},
+{name:"座って腕回し・肩ほぐし", target:"arm", reps:"前後各10回", sets:2, freq:"毎日", level:"light", seated:true, note:"痛みのない範囲で小さく回すところから始める。"},
+{name:"片脚側の歩幅そろえ歩行", target:"diff", reps:"5m×4往復", sets:1, freq:"週3回", level:"mod", seated:false, note:"床の目印に合わせて左右の歩幅をそろえる意識で。付き添いか手すりのある場所で。"},
+{name:"頭・首の位置リセット（壁立ち）", target:"head", reps:"10秒×5回", sets:1, freq:"毎日", level:"light", seated:false, note:"壁に後頭部をつける意識で顎を引く。首に痛みやしびれがあれば中止して相談。"},
+{name:"座って顎引き・首ストレッチ", target:"head", reps:"8回", sets:1, freq:"毎日", level:"light", seated:true, note:"ゆっくり顎を引き、首の後ろを伸ばす。強く押さない。"}
+];
+
+function weaknesses(m){
+if(m.unknown) return [];
+var w=[];
+METRICS.forEach(function(mt){ var v=m.metrics[mt.key]; if(v>mt.good) w.push({key:mt.key, label:mt.label, v:v, sev:v>mt.warn?2:1});});
+if(m.chair>0 && m.chair<12) w.push({key:"chair", label:"椅子立ち上がり（下肢の力）", v:12-m.chair, sev:m.chair<8?2:1});
+w.sort(function(a,b){return b.sev-a.sev});
+return w;
+}
+
+function generateFor(m){
+var pain=m.pain, fatigue=m.fatigue;
+var highPain = pain>=7, midPain = pain>=4||fatigue>=7;
+var w=weaknesses(m);
+var keys=[]; w.forEach(function(x){ if(keys.indexOf(x.key)<0) keys.push(x.key);});
+if(!keys.length) keys=["trunk","arm"];
+var picked=[];
+keys.forEach(function(k){
+EXERCISES.filter(function(e){return e.target===k}).forEach(function(e){
+if(highPain &&!(e.level==="light"&&e.seated)) return;
+if(picked.indexOf(e)<0) picked.push(e);
+});
+});
+if(highPain) picked=picked.slice(0,3);
+else picked=picked.slice(0,5);
+var menu=picked.map(function(e){
+var sets=e.sets; if(midPain&&!highPain) sets=Math.max(1,sets-1);
+if(highPain) sets=1;
+return {name:e.name, reps:e.reps, sets:sets, freq:highPain?"体調の良い日に少しずつ":e.freq, note:e.note, seated:e.seated};
+});
+/* advice */
+var strong=[];
+if(!m.unknown){ METRICS.forEach(function(mt){ if(m.metrics[mt.key]<=mt.good) strong.push(mt.label.replace("の不足","").replace("の小ささ",""));});}
+var top=w[0];
+var comment;
+if(m.unknown) comment="今回は姿勢の読み取りが難しい測定でした。数値で判断せず、次回は明るい場所で撮り直してから一緒に確認しましょう。歩く習慣そのものは続けていきましょう。";
+else if(top) comment=(strong.length? strong[0]+"は保てています。":"")+"今回は「"+top.label+"」が気になりました。無理のない範囲で、下のメニューを少しずつ続けることが改善への近道です。";
+else comment="全体にバランスよく保てています。今の歩く習慣を続けながら、メニューで維持していきましょう。";
+var daily=[];
+if(w.some(function(x){return x.key==="sway"})) daily.push("段差や夜間の移動では手すりを使い、家の中のつまずきやすい物（コード・敷物の端）を片付けておきましょう。");
+if(w.some(function(x){return x.key==="knee"})) daily.push("膝が上がりにくいと小さな段差でつまずきやすくなります。段差では一段ずつ、足元を見て上り下りしてください。");
+if(w.some(function(x){return x.key==="trunk"||x.key==="head"})) daily.push("テレビやスマホを見るときは、顎を軽く引き背筋を伸ばす姿勢を意識してください。長時間同じ姿勢は避けましょう。");
+if(w.some(function(x){return x.key==="diff"})) daily.push("左右差があるときは、短い側に体重をかけすぎないよう、杖や手すりの位置を安全な側に調整してください。");
+daily.push("靴はかかとがしっかりした滑りにくいものを選び、歩く前には足首を回してほぐしましょう。");
+if(fatigue>=5) daily.push("疲れが強い日はメニューを半分にするか休んで構いません。続けることより、無理をしないことが大切です。");
+var goals=[];
+if(top) goals.push("次回（"+(m.phase==="開始"?"6週":m.phase==="6週"?"12週":"次回")+"）までに「"+top.label+"」の改善を目標に、メニューを週の半分以上の日に行う");
+if(m.speed) goals.push("歩行速度 "+m.speed.toFixed(2)+" m/秒 を落とさず、できれば少し上げる");
+if(m.chair) goals.push("椅子立ち上がりを今の "+m.chair+" 回から +2回を目指す");
+if(!goals.length) goals.push("今の状態を維持し、歩く習慣を週3回以上続ける");
+goals=goals.slice(0,2);
+var consult=[];
+if(highPain) consult.push("痛みが "+pain+"/10 と強めです。運動を増やす前に、かかりつけ医や専門家への相談を優先してください。下のメニューは座ってできる軽いものだけに絞っています。");
+consult.push("痛みが急に強くなった／ふらつきが急に増えた／しびれが出た場合は、運動を中止して医療機関に相談してください。");
+consult.push("転倒した、または転倒しそうな場面が増えたときは、次回測定を待たずにスタッフへ伝えてください。");
+return {menu:menu, comment:comment, daily:daily, goals:goals, consult:consult, highPain:highPain, midPain:midPain, weak:w};
+}
+
+function renderMenu(m){
+var d=m.menu; if(!d) return;
+var p=participants.filter(function(x){return x.id===m.pid})[0];
+var exHtml=d.menu.map(function(e,i){
+return '<div class="ex-item"><b>'+(i+1)+'. '+esc(e.name)+'</b>'+(e.seated?' <span class="badge badge-site">座ってできる</span>':'')+'<br><span class="meta">'+esc(e.reps)+' × '+e.sets+'セット ／ '+esc(e.freq)+'</span><br><span class="small">注意：'+esc(e.note)+'</span></div>';
+}).join("");
+var html='<div class="sheet" style="margin-top:18px"><h3>運動メニュー &amp; アドバイス</h3>'+
+'<div class="kv"><span>'+esc(p?p.name:"")+' 様</span><span>もとにした測定：'+esc(m.date)+'（'+esc(m.phase)+'）</span><span>痛み '+m.pain+'/10・疲労 '+m.fatigue+'/10</span></div>'+
+(d.highPain? '<div class="alert alert-red"><b>相談を優先してください。</b> 痛みが強いため、強い種目は外し、座ってできる軽いメニューのみにしています。</div>': d.midPain? '<div class="alert alert-amber">痛み・疲労を考慮し、セット数を抑えた軽めの内容にしています。体調の良い日に行ってください。</div>':'')+
+'<h4 style="margin:14px 0 6px">🏃 自宅でできる運動メニュー</h4>'+ (exHtml||'<p>作成できる種目がありませんでした。</p>')+
+'<div class="advice-block"><h4>💬 一言コメント</h4><p style="margin:0">'+esc(d.comment)+'</p></div>'+
+'<div class="advice-block"><h4>🏠 日常生活の注意</h4><ul>'+d.daily.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+'</ul></div>'+
+'<div class="advice-block"><h4>🎯 次回までの目標</h4><ul>'+d.goals.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+'</ul></div>'+
+'<div class="advice-block"><h4>🏥 受診・相談の目安</h4><ul>'+d.consult.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+'</ul></div>'+
+'<p class="small">※ 健康づくりのための一般的な運動提案です。医療行為・リハビリ治療ではありません。最終確認：本部・運動指導担当（監修確認中）</p></div>';
+el("menuArea").innerHTML=html+'<div class="btn-row no-print"><button class="btn btn-ghost" id="regenBtn" type="button">↻ 作り直す</button></div>';
+/* menu is shown once in STEP 4 */
+var rb=el("regenBtn"); if(rb) rb.addEventListener("click",function(){ m.menu=generateFor(m); renderMenu(m);});
+}
+
+el("genBtn").addEventListener("click",function(){
+var m=curMeasurement();
+if(!m){ el("menuArea").innerHTML='<div class="alert alert-red"><b>測定がまだありません。</b> 先にSTEP 2で測定を記録してください（デモ参加者にはサンプル測定が入っています）。</div>'; el("s2").scrollIntoView({behavior:"smooth"}); return;}
+m.menu=generateFor(m); renderMenu(m); renderSheet();
+el("menuArea").scrollIntoView({behavior:"smooth"});
+});
+/* print handled by browser print with print stylesheet */
+
+renderParticipants(); renderSheet(); gaitCalc();
+</script>
+</body>
+</html>
